@@ -1,0 +1,17 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { link } from '../lib/blog';
+---
+
+<Shell title="找不到這個頁面" noindex>
+  <div class="wrap inner">
+    <span class="kicker">404</span>
+    <h1>找不到這個頁面</h1>
+    <div class="related">
+      <a href={link('/')}>回到首頁</a>
+      <a href={link('/search/')} data-search>
+        搜尋文章
+      </a>
+    </div>
+  </div>
+</Shell>

@@ -1,0 +1,23 @@
+---
+import { type Post, date, pathTo } from '../lib/blog';
+import Icon from './Icon.astro';
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+---
+
+{!posts.length && <p class="empty">還沒有文章。</p>}
+<div class="rows">
+  {posts.map((p) => (
+    <a class="row" href={pathTo(p)}>
+      <time datetime={p.data.pubDatetime.toISOString()}>{date(p)}</time>
+      <strong>
+        {p.data.draft && <span class="draft">草稿　</span>}
+        {p.data.title}
+      </strong>
+      <small>{p.data.category}</small>
+      <Icon name="diagonal" size={18} />
+    </a>
+  ))}
+</div>

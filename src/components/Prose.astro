@@ -1,0 +1,28 @@
+---
+// Rebase links in already-rendered Markdown when the site lives under a directory.
+// The input here is the trusted content collection bundled with this project.
+import { link, profile } from '../lib/blog';
+import { articleParts } from '../lib/link-cards.mjs';
+import LinkCards from './LinkCards.astro';
+interface Props {
+  draft: boolean;
+}
+const html = await Astro.slots.render('default');
+const content =
+  link('/') === '/'
+    ? html
+    : html.replace(
+        /(<(?:img|a)\s[^>]*?\b(?:src|href)=")(\/(?!\/)[^"]*)"/g,
+        (_, attr, url) => attr + link(url) + '"',
+      );
+const parts = await articleParts(content, profile.url, { draft: Astro.props.draft });
+---
+
+<article class="prose">
+  {parts.map(({ html, cards }) => (
+    <>
+      <Fragment set:html={html} />
+      {cards.length > 0 && <LinkCards cards={cards} />}
+    </>
+  ))}
+</article>

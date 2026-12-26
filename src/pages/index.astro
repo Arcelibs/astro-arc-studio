@@ -1,0 +1,80 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Icon from '../components/Icon.astro';
+import Rows from '../components/Rows.astro';
+import { allPosts, profile, link, projectsFor } from '../lib/blog';
+import '../styles/home.css';
+const posts = await allPosts();
+const latest = posts.slice(0, Math.max(1, profile.homePosts));
+const [project] = projectsFor(posts);
+const [primary] = profile.socials;
+const { computer } = profile;
+---
+
+<Shell current="首頁">
+  <section class="wrap stage">
+    <div class="intro">
+      <div class="local">
+        <i></i>
+        {profile.location.toUpperCase()} <span data-clock={profile.timezone}></span>
+      </div>
+      <h1>
+        Hi, I’m {profile.author}
+        <span>.</span>
+      </h1>
+      <div class="hello">
+        {profile.intro.map((line) => (
+          <p>{line}</p>
+        ))}
+      </div>
+      <div class="social">
+        <a class="cta" href={link('/about/')}>
+          關於我 <Icon name="arrow" size={18} />
+        </a>
+        {primary ? (
+          <a class="profile-link" href={link(primary.href)}>
+            <Icon name="branch" size={20} />
+            {primary.label}
+            <Icon name="diagonal" size={15} />
+          </a>
+        ) : (
+          <a class="profile-link" href={link('/rss.xml')}>
+            <Icon name="rss" size={18} />
+            訂閱 RSS
+          </a>
+        )}
+      </div>
+    </div>
+    <div class="computer">
+      <img class="in-light" src={link(computer.light)} alt={computer.alt} width="900" height="900" />
+      <img class="in-dark" src={link(computer.dark)} alt={computer.alt} width="900" height="900" />
+    </div>
+  </section>
+  <section class="wrap writing">
+    <div class="section-line">
+      <h2>
+        最新文章 <span class="total">({String(posts.length).padStart(2, '0')})</span>
+      </h2>
+      <a class="more" href={link('/tags/')}>
+        依標籤瀏覽 <Icon name="arrow" size={17} />
+      </a>
+    </div>
+    <Rows posts={latest} />
+    {posts.length > latest.length && (
+      <a class="more all-posts" href={link('/posts/')}>
+        所有文章 <Icon name="arrow" size={17} />
+      </a>
+    )}
+    {project && (
+      <a class="studio-project" href={project.target}>
+        {project.image && <img src={link(project.image)} alt="" loading="lazy" width="900" height="450" />}
+        <div>
+          <small>PROJECT　/　01</small>
+          <h3>{project.title}</h3>
+          <p>{project.description}</p>
+        </div>
+        <Icon name="diagonal" />
+      </a>
+    )}
+  </section>
+</Shell>

@@ -1,0 +1,73 @@
+---
+import { render } from 'astro:content';
+import Prose from '../../components/Prose.astro';
+import Shell from '../../layouts/Shell.astro';
+import { allPosts, date, pathTo, readMins, tagPath, link, type Post } from '../../lib/blog';
+import Icon from '../../components/Icon.astro';
+export async function getStaticPaths() {
+  const items = await allPosts();
+  return items.map((post, i) => ({
+    params: { id: post.id },
+    props: { post, next: items[(i + 1) % items.length] },
+  }));
+}
+const { post, next }: { post: Post; next: Post } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, description, category, tags, author, art } = post.data;
+---
+
+<Shell
+  title={title}
+  description={description}
+  current="文章"
+  article={true}
+  noindex={post.data.draft}
+  image={art && '/art/' + art + '.webp'}
+>
+  <progress max="1" value="0" aria-label="閱讀進度"></progress>
+  <div class="wrap reading">
+    <div>
+      <header class="byline">
+        <a href={link('/posts/')} class="more">
+          <Icon name="left" size={16} /> 所有文章
+        </a>
+        <div class="metadata">
+          <span>{category}</span>
+          <i></i>
+          <time datetime={post.data.pubDatetime.toISOString()}>{date(post)}</time>
+        </div>
+        <h1>{title}</h1>
+        <p>
+          {post.data.draft && <span class="draft">草稿　</span>}
+          {author}　 ·　 約 {readMins(post)} 分鐘
+        </p>
+      </header>
+      <Prose draft={post.data.draft}>
+        <Content />
+      </Prose>
+      <div class="tags">
+        {tags.map((t) => (
+          <a href={tagPath(t)}>#{t}</a>
+        ))}
+      </div>
+      {next.id !== post.id && (
+        <a class="after" href={pathTo(next)}>
+          <small>接著閱讀　→</small>
+          <h2>{next.data.title}</h2>
+        </a>
+      )}
+      <a class="more" href="#top">
+        回到頂端 ↑
+      </a>
+    </div>
+    {headings.length > 0 && (
+      <aside class="toc">
+        <h2>文章目錄</h2>
+        {headings.map((h) => (
+          <a href={'#' + h.slug}>{h.text}</a>
+        ))}
+        <a href="#top">回到頂端 ↑</a>
+      </aside>
+    )}
+  </div>
+</Shell>

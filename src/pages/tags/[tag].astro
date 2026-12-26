@@ -1,0 +1,26 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import Rows from '../../components/Rows.astro';
+import { allPosts, tagGroups, tagSlug, link, type Post } from '../../lib/blog';
+export async function getStaticPaths() {
+  return tagGroups(await allPosts()).map(({ name, posts }) => ({
+    params: { tag: tagSlug(name) },
+    props: { name, posts },
+  }));
+}
+interface Props {
+  name: string;
+  posts: Post[];
+}
+const { name, posts } = Astro.props;
+---
+
+<Shell title={'#' + name} current="文章">
+  <div class="wrap inner">
+    <a class="kicker" href={link('/tags/')}>
+      ← 所有標籤
+    </a>
+    <h1>#{name}</h1>
+    <Rows posts={posts} />
+  </div>
+</Shell>

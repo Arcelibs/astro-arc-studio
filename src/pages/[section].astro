@@ -1,0 +1,120 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Rows from '../components/Rows.astro';
+import Icon from '../components/Icon.astro';
+import { allPosts, date, link, profile, tagPath, tagGroups, projectsFor } from '../lib/blog';
+export function getStaticPaths() {
+  return [
+    ['posts', '所有文章', '文章'],
+    ['archives', '文章歸檔', '歸檔'],
+    ['tags', '文章標籤', '文章'],
+    ['projects', '專案', '專案'],
+    ['about', '關於我', '關於'],
+    ['search', '搜尋文章', '文章'],
+  ].map(([section, title, current]) => ({ params: { section }, props: { title, current } }));
+}
+const { section } = Astro.params;
+const { title, current } = Astro.props;
+const posts = await allPosts();
+const tags = tagGroups(posts);
+const byMonth = Object.groupBy(posts, (p) => date(p).slice(0, 7));
+const projects = projectsFor(posts);
+---
+
+<Shell title={title} current={current} noindex={section === 'search'}>
+  <div class="wrap inner">
+    <span class="kicker">
+      {profile.brand}　 +　 {section?.toUpperCase()}
+    </span>
+    <h1>{title}</h1>
+    {section === 'posts' && (
+      <>
+        <div class="related">
+          <a href={link('/tags/')}>
+            瀏覽標籤 <Icon name="arrow" size={16} />
+          </a>
+          <a href={link('/search/')} data-search>
+            全文搜尋 <Icon name="search" size={15} />
+          </a>
+        </div>
+        <Rows posts={posts} />
+      </>
+    )}
+    {section === 'archives' &&
+      (posts.length ? (
+        Object.entries(byMonth).map(([month, group]) => (
+          <section class="month">
+            <h2>{month.replace('.', ' 年 ')} 月</h2>
+            <Rows posts={group!} />
+          </section>
+        ))
+      ) : (
+        <p class="empty">還沒有文章。</p>
+      ))}
+    {section === 'tags' && (
+      <div class="tags">
+        {!tags.length && <p class="empty">還沒有標籤。</p>}
+        {tags.map((t) => (
+          <a href={tagPath(t.name)}>
+            #{t.name}
+            <small>{t.posts.length}</small>
+          </a>
+        ))}
+      </div>
+    )}
+    {section === 'search' && (
+      <>
+        <button class="open-search" data-search>
+          <Icon name="search" />
+          搜尋標題、內文或標籤…
+        </button>
+        <Rows posts={posts} />
+      </>
+    )}
+    {section === 'projects' && (
+      <>
+        {projects.map((p) => (
+          <a class="feature-project" href={p.target}>
+            {p.image && <img src={link(p.image)} alt="" width="900" height="450" />}
+            <div>
+              <span class="kicker">{p.type.toUpperCase()}</span>
+              <h2>{p.title}</h2>
+              <p>{p.description}</p>
+              <span class="more">
+                {p.post ? '閱讀開發紀錄' : '查看專案'} <Icon name="arrow" size={18} />
+              </span>
+            </div>
+          </a>
+        ))}
+        {!projects.length && <p class="empty">目前沒有公開專案。</p>}
+        {profile.socials
+          .filter((s) => s.label === 'GitHub')
+          .map((s) => (
+            <a class="more" href={link(s.href)}>
+              在 GitHub 查看更多專案 <Icon name="diagonal" size={16} />
+            </a>
+          ))}
+      </>
+    )}
+    {section === 'about' && (
+      <div class="bio">
+        <h2>你好，我是 {profile.author}</h2>
+        {profile.about.map((line) => (
+          <p>{line}</p>
+        ))}
+        <h2>找到我</h2>
+        <div class="related">
+          {profile.socials.map((s) => (
+            <a href={link(s.href)}>
+              {s.label}
+              <Icon name="diagonal" size={16} />
+            </a>
+          ))}
+          <a href={link('/rss.xml')}>
+            訂閱 RSS <Icon name="rss" size={16} />
+          </a>
+        </div>
+      </div>
+    )}
+  </div>
+</Shell>
